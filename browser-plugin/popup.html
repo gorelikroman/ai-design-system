@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 320px;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    color: #333;
+    background: #fff;
+  }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border-bottom: 1px solid #e5e5e5;
+  }
+  .header h1 { font-size: 14px; font-weight: 600; }
+  .actions { display: flex; gap: 6px; }
+  .btn {
+    padding: 6px 14px; border-radius: 6px; border: none;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #00734a, #7aba47);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-ghost {
+    background: none; color: #616975; border: 1px solid #d1d6e3;
+  }
+  .btn-ghost:hover { background: #f5f6f7; }
+  .btn-copy {
+    background: #f5f6f7;
+    color: #1f2129;
+    border: 1px solid #d1d6e3;
+  }
+  .btn-copy:hover { background: #ebf0f7; }
+
+  .filters {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .filters.hidden { display: none; }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    border: 1px solid #d1d6e3;
+    background: #fff;
+    color: #616975;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .chip.is-active {
+    background: #e2fcf2;
+    border-color: #73bd9c;
+    color: #005730;
+  }
+
+  .status {
+    padding: 14px 16px; text-align: center; color: #8c94a3;
+    min-height: 80px; display: flex; align-items: center;
+    justify-content: center; flex-direction: column; gap: 8px;
+  }
+  .status .icon { font-size: 28px; }
+
+  .summary {
+    display: flex; gap: 8px; padding: 12px 16px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .badge {
+    padding: 4px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-error { background: #fee2d9; color: #c85535; }
+  .badge-warning { background: #ffedd2; color: #b06900; }
+  .badge-pass { background: #c7e8d9; color: #005730; }
+  .badge-info { background: #d4e5f0; color: #174a6b; }
+
+  .results {
+    max-height: 300px; overflow-y: auto; padding: 4px 0;
+  }
+  .result-row {
+    padding: 8px 16px; border-bottom: 1px solid #f5f6f7;
+  }
+  .result-row .tag {
+    font-size: 10px; color: #8c94a3; text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .result-row .selector {
+    font-size: 11px; color: #1f2129; font-family: monospace;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin: 2px 0;
+  }
+  .result-row .msgs {
+    font-size: 11px; color: #616975; line-height: 1.4;
+  }
+  .result-row .msgs .err { color: #c85535; }
+  .result-row .msgs .warn { color: #b06900; }
+
+  /* ── Performance block (UX Book §4) ─────────────────────── */
+  .perf {
+    padding: 10px 16px 12px 16px;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fbfcfd;
+  }
+  .perf-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .perf-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase; color: #1f2129;
+  }
+  .perf-platform {
+    font-size: 10px; padding: 2px 8px;
+    background: #ebf0f7; color: #424752; border-radius: 999px;
+    text-transform: capitalize;
+  }
+  .perf-summary {
+    display: flex; gap: 6px; margin-bottom: 8px;
+  }
+  .perf-list { display: flex; flex-direction: column; gap: 6px; }
+  .perf-row {
+    border: 1px solid #e5e5e5; border-radius: 8px; padding: 6px 10px;
+    background: #fff;
+  }
+  .perf-row.is-pass { border-color: #b6e6cd; background: #f4fbf6; }
+  .perf-row.is-fail { border-color: #f4c8c0; background: #fdf6f5; }
+  .perf-row.is-unknown { border-color: #e5e5e5; background: #fafbfc; }
+  .perf-row-head {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+  }
+  .perf-row.is-pass .perf-dot { color: #1e8a52; }
+  .perf-row.is-fail .perf-dot { color: #b53122; }
+  .perf-row.is-unknown .perf-dot { color: #8c94a3; }
+  .perf-name { flex: 1 1 auto; color: #1f2129; }
+  .perf-value {
+    font-variant-numeric: tabular-nums; font-weight: 600;
+    color: #1f2129;
+  }
+  .perf-row.is-fail .perf-value { color: #b53122; }
+  .perf-row.is-pass .perf-value { color: #1e8a52; }
+  .perf-row-meta {
+    display: flex; gap: 8px; align-items: baseline;
+    font-size: 10.5px; color: #707885; margin-top: 2px;
+  }
+  .perf-target { font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  .perf-notes { flex: 1 1 auto; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Design Lint</h1>
+    <div class="actions">
+      <button class="btn btn-ghost" id="clear">Clear</button>
+      <button class="btn btn-copy" id="copy">Copy log</button>
+      <button class="btn btn-primary" id="scan">Scan</button>
+    </div>
+  </div>
+  <div id="filters" class="filters hidden">
+    <div class="filter-row">
+      <button class="chip is-active" data-filter-kind="severity" data-filter-value="error">Errors</button>
+      <button class="chip is-active" data-filter-kind="severity" data-filter-value="warning">Warnings</button>
+    </div>
+    <div class="filter-row">
+      <button class="chip is-active" data-filter-kind="category" data-filter-value="color">Color</button>
+      <button class="chip is-active" data-filter-kind="category" data-filter-value="typography">Typography</button>
+      <button class="chip is-active" data-filter-kind="category" data-filter-value="radius">Radius</button>
+      <button class="chip is-active" data-filter-kind="category" data-filter-value="spacing">Spacing</button>
+      <button class="chip is-active" data-filter-kind="category" data-filter-value="touch">Touch</button>
+      <button class="chip is-active" data-filter-kind="category" data-filter-value="overflow">Overflow</button>
+    </div>
+  </div>
+  <div id="content">
+    <div class="status">
+      <div class="icon">🔍</div>
+      <div>Click <b>Scan</b> to check the current page<br/>against DoktorABC design tokens.</div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

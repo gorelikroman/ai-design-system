@@ -1,0 +1,11 @@
+{
+  "codeConnect": {
+    "parser": "react",
+    "include": [
+      "./MainInput.figma.tsx",
+      "./MainButton.figma.tsx",
+      "../src/app/components/design-kit/MainInput.tsx",
+      "../src/app/components/design-kit/MainButton.tsx"
+    ]
+  }
+}

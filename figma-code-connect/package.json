@@ -1,0 +1,20 @@
+{
+  "name": "figma-code-connect",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "check": "npx tsc --noEmit",
+    "publish": "npx figma connect publish --verbose"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@figma/code-connect": "^1.4.3",
+    "@types/react": "^19.2.14",
+    "react": "^19.2.5",
+    "typescript": "^6.0.2"
+  }
+}
